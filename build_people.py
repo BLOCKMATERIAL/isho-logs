@@ -10,6 +10,7 @@ MELEE = {"Fury", "Arms", "Subtlety", "Retribution", "Enhancement", "Feral"}
 MANA = {"Mage", "Priest", "Warlock", "Shaman", "Hunter", "Paladin", "Druid"}
 short = {"bandalar": "Bandalar", "gloomlurker": "Gloom-lurker", "gharalis": "Gharalis", "kathris": "Kathris", "ancient": "Ancient", "battalion": "Battalion", "sylvestris": "Sylvestris", "anara": "Anara", "minderel": "Minderel", "stillwind": "Stillwind", "council": "Council", "nythus": "Nythus"}
 nm = {f["slug"]: short.get(f["slug"], f["name"]).replace("-", "") for f in people.KILLS}
+MED = "медиана" if len(people.KILLS) > 1 else "процентиль"
 bad_death = lambda d: d[1] not in ("Unknown Ability", "Divine Intervention", "?")
 
 DEAD = '<i class="rip" role="img" aria-label="смерть"></i>'
@@ -18,8 +19,8 @@ DEAD = '<i class="rip" role="img" aria-label="смерть"></i>'
 def collect(R):
     A = {}
     for k in "hd":
-        for n in {n for r in R.values() for n in r[k]["P"]}:
-            q = {s: r[k]["P"][n] for s, r in R.items() if n in r[k]["P"]}; role = Counter(p["role"] for p in q.values()).most_common(1)[0][0]
+        for n in {n for r in R.values() if k in r for n in r[k]["P"]}:
+            q = {s: r[k]["P"][n] for s, r in R.items() if k in r and n in r[k]["P"]}; role = Counter(p["role"] for p in q.values()).most_common(1)[0][0]
             use = {s: p for s, p in q.items() if p["role"] == role and not (s == "council" and (k, n) in STAR)}
             v = [p["pct"] for p in use.values() if p["pct"] is not None]
             A[k, n] = dict(k=k, n=n, q=q, use=use, role=role, spec=Counter(p["spec"] for p in use.values()).most_common(1)[0][0], cls=next(iter(q.values()))["cls"], med=round(median(v)) if v else None, cpm=median(p["cpm"] for p in use.values()))
@@ -31,7 +32,7 @@ def collect(R):
                 o = [z["hurt"] for m, z in R[s][a["k"]]["P"].items() if z["role"] != "tanks" and grp(z) == grp(p) and m != a["n"] and not (s == "council" and (a["k"], m) in STAR)]
                 if len(o) > 1 and median(o): x.append(p["hurt"] / median(o))
         a["hurt"] = median(x) if x else None; a["raid_ilvl"] = ilvl[a["k"]]
-        peers = [b for b in A.values() if b["spec"] == a["spec"] and b["role"] == a["role"] and b is not a and b["med"] is not None]
+        peers = [b for b in A.values() if (b["cls"], b["spec"]) == (a["cls"], a["spec"]) and b["role"] == a["role"] and b is not a and b["med"] is not None]
         a["peer"] = max(peers, key=lambda b: b["med"], default=None)
     return A
 
@@ -44,12 +45,12 @@ def advice(a):
     if ds: out.append(f"<b>Смерти, {len(ds)}:</b> " + ", ".join(f'{nm[s]} {mmss(d[0])} ({esc("удар в ближнем бою" if d[1] == "Melee" else d[1])})' for s, d in ds) + ".")
     b = a["peer"]
     if b and m is not None and b["med"] - m >= 15:
-        t = f'<b>У кого учиться:</b> {esc(b["n"])}, та же специализация, медиана {b["med"]}.'
+        t = f'<b>У кого учиться:</b> {esc(b["n"])}, та же специализация, {MED} {b["med"]}.'
         if a["cpm"] < b["cpm"] * .85 and a["role"] == "dps": t += f' Применений в минуту {a["cpm"]:.0f} против {b["cpm"]:.0f}: меньше простоев.'
         out.append(t)
     if a["hurt"] and a["hurt"] >= 1.35: out.append(f'<b>Лишний урон:</b> получает в {a["hurt"]:.1f} раза больше способностей боссов, чем соседи по роли.'.replace(".", ",", 1))
     pots = sum(p["pot"] for p in a["q"].values()) / len(a["q"])
-    if pots < .6 and a["role"] != "tanks": out.append(f'<b>Зелья в бою:</b> {sum(p["pot"] for p in a["q"].values())} за {len(a["q"])} боёв. ' + ("Нужны зелья маны и руны." if a["cls"] in MANA else "Нужны боевые зелья."))
+    if pots < .6 and a["role"] != "tanks": out.append(f'<b>Зелья в бою:</b> {sum(p["pot"] for p in a["q"].values())} за {len(a["q"])} {"бой" if len(a["q"]) == 1 else "боёв"}. ' + ("Нужны зелья маны и руны." if a["cls"] in MANA else "Нужны боевые зелья."))
     pre = [p["pre"] for p in a["q"].values()]; fl = any(re_f in x for l in pre for x in l for re_f in ("Flask", "Distilled", "Titans", "Supreme Power"))
     if median(len(l) for l in pre) <= 1 and not fl: out.append("<b>Подготовка:</b> перед боем не больше одного эликсира, настоя нет.")
     nf = sum(not p["food"] for p in a["q"].values())
@@ -82,12 +83,16 @@ def heat(A, k):
 def todo(A, k):
     rows = []
     for a in sorted((a for a in A.values() if a["k"] == k), key=lambda a: a["med"]):
-        c, t = level(a); ad = advice(a); rows.append([f'<td class="name">{who(a)}</td>', td(f'<span class="lv {c}">{t}</span><br><span class="muted">медиана {a["med"]}</span>'), td("<ul>" + "".join(f"<li>{x}</li>" for x in ad) + "</ul>" if ad else "Заметных просадок нет.")])
+        c, t = level(a); ad = advice(a); rows.append([f'<td class="name">{who(a)}</td>', td(f'<span class="lv {c}">{t}</span><br><span class="muted">{MED} {a["med"]}</span>'), td("<ul>" + "".join(f"<li>{x}</li>" for x in ad) + "</ul>" if ad else "Заметных просадок нет.")])
     return table(["Игрок", "Оценка", "Что подтянуть"], rows, "todo")
 
 
 def build():
     R = people.load() if people.KILLS else {}; A = collect(R)
+    if A and len(people.SIDES) == 1:
+        k = people.SIDES; w = CD.WHO[k]; ks = ", ".join(esc(f["name"]) for f in people.KILLS)
+        page("people.html", "Кому что подтянуть", f'''<section><h2>Кому что подтянуть: {w}</h2><p>По убийству: {ks}. Число — процентиль WCL за этот бой: у дд и танков по урону, у хилов по лечению. Меньше 35 — подтянуть срочно, до 65 — есть запас.</p>
+<p class="note">Это один бой, поэтому оценка грубее, чем за целый рейд. Низкий урон бывает из-за роли: танк держит босса, кто-то больше бил духов.</p>{todo(A, k)}</section>''', kind="people"); return A
     if {k for k, _ in A} != {"h", "d"}: page("people.html", "Кому что подтянуть", "<section><h2>Кому что подтянуть</h2><p>Для этого рейда пока нет процентилей WCL: нужны боссы, которых убили оба статика. Если убийства были, пересобери страницу позже.</p></section>", kind="people"); return A
     urgent = lambda k: ", ".join(f'{esc(a["n"])} ({a["med"]})' for a in sorted((a for a in A.values() if a["k"] == k and level(a)[0] == "lv1"), key=lambda a: a["med"])) or "никого"
     best = lambda k: ", ".join(f'{esc(a["n"])} ({a["med"]})' for a in sorted((a for a in A.values() if a["k"] == k), key=lambda a: -a["med"])[:4])

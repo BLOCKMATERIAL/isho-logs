@@ -10,6 +10,8 @@ MON = "января февраля марта апреля мая июня ию�
 def human(d): y, m, q = d[:10].split("-"); return f"{int(q)} {MON[int(m) - 1]} {y}"
 CODE, FIGHTS, WIPES, STAR, MANUAL = RAID["codes"], RAID["fights"], RAID["wipes"], {tuple(q) for q in RAID.get("star", [])}, RAID.get("manual", False)
 PAIRS = [f for f in FIGHTS if f["d"]]; HUNT = [f for f in FIGHTS if f["hunt"]]; KILLS = [f for f in PAIRS if f["kill"]]
+SOLO = [f for f in PAIRS if f.get("by")]  # убил только один статик: by = "h" или "d"
+WHO = dict(h="Honoko", d="Downfall"); NOTE, PULLS = RAID.get("note", ""), RAID.get("pulls", [])
 raid_file = lambda f: "raid.html" if f["slug"] == "council" else f"raid-{f['slug']}.html"
 hunt_file = lambda f: "hunters.html" if f["slug"] == "council" else f"hunters-{f['slug']}.html"
 first = lambda l: next((f for f in l if f["slug"] == "council"), l[-1] if l else None)

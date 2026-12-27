@@ -36,12 +36,19 @@ def hits(x):
     return r
 
 
+def pulls():
+    """Все попытки вечера из raids/<дата>.json (pulls), если они записаны."""
+    if not CD.PULLS: return ""
+    rows = [[tn(i), td(p["at"]), tn("убит" if p["left"] is None else f"{p['left']:.1f}%".replace(".", ","), p["left"] is None), tn(p["dur"]), tn(p["dead"], not p["dead"]), tn(p["blast"], not p["blast"]), td(esc(p["why"]))] for i, p in enumerate(CD.PULLS, 1)]
+    return f'<section><h2>Путь к убийству</h2>{table(["#Пул", "Начало", "#Осталось", "#Время", "#Смерти", "#Задело Detonate", "Что решило"], rows)}<p class="muted">«Задело Detonate» — сколько раз за пул взрывы духов попали по игрокам. Смерти считаются вместе с повторными после воскрешения.</p></section>'
+
+
 def raid_page(f):
-    H, D = C.H, C.D; kill = f["kill"]; per = lambda x, v: num(v / x.dur); less = lambda a, b: (tn(a[0], a[1] < b[1]), tn(b[0], b[1] < a[1])); more = lambda a, b: (tn(a[0], a[1] > b[1]), tn(b[0], b[1] > a[1]))
+    H, D = C.H, C.D; kill, by = f["kill"], f.get("by"); per = lambda x, v: num(v / x.dur); less = lambda a, b: (tn(a[0], a[1] < b[1]), tn(b[0], b[1] < a[1])); more = lambda a, b: (tn(a[0], a[1] > b[1]), tn(b[0], b[1] > a[1]))
     pair = lambda fn, show, cmp: cmp((show(fn(H)), fn(H)), (show(fn(D)), fn(D)))
-    rows = [[td("Время убийства" if kill else "Длительность лучшей попытки"), *(pair(lambda x: x.dur, mmss, less) if kill else (tn(mmss(H.dur)), tn(mmss(D.dur))))]]
-    if not kill: rows.append([td("Осталось здоровья у босса"), *pair(lambda x: x.f["fightPercentage"], lambda v: f"{v:.1f}%", less)])
-    w = CD.WIPES.get(f["slug"], (0, 0)); rows += [[td("Вайпов до убийства" if kill else "Всего попыток"), *less((w[0], w[0]), (w[1], w[1]))] if kill else [td("Всего попыток"), tn(w[0]), tn(w[1])],
+    rows = [[td("Время убийства" if kill else "Длительность боя" if by else "Длительность лучшей попытки"), *(pair(lambda x: x.dur, mmss, less) if kill else (tn(mmss(H.dur)), tn(mmss(D.dur))))]]
+    if not kill: rows.append([td("Осталось здоровья у босса"), *pair(lambda x: x.f["fightPercentage"], lambda v: "убит" if v < .1 and by else f"{v:.1f}%", less)])
+    w = CD.WIPES.get(f["slug"], (0, 0)); rows += [[td("Вайпов до убийства" if kill else "Всего попыток"), *less((w[0], w[0]), (w[1], w[1]))] if kill else [td("Неудачных попыток" if by else "Всего попыток"), tn(w[0]), tn(w[1])],
         [td("Состав: танки / хилы / урон"), tn(roles(H)), tn(roles(D))], [td("Средний уровень предметов"), *pair(lambda x: x.f["averageItemLevel"], lambda v: f"{v:.1f}", more)],
         [td("Урон рейда в секунду"), *pair(lambda x: x.total / x.dur, num, more)]]
     if max(H.adds / H.total, D.adds / D.total) > .01: rows += [[td("Урон в секунду по боссам"), *pair(lambda x: (x.total - x.adds) / x.dur, num, more)], [td("Доля урона в другие цели"), *[tn(f"{x.adds / x.total * 100:.0f}%") for x in (H, D)]]]
@@ -51,15 +58,15 @@ def raid_page(f):
     for n in top:
         i = ((a.get(n) or b.get(n))[1]).most_common(1)[0][0]; p, q = a.get(n, [0])[0], b.get(n, [0])[0]; ic = (H.ab.get(i) or D.ab.get(i) or {}).get("icon")
         mrows.append([td(link("spell", i, icon=wh("spell", i).get("i") or ic, sub=n)), f'<td class="what">{esc(wh("spell", i).get("d") or "На Wowhead описания пока нет.")}</td>', tn(num(p), p < q), tn(num(q), q < p)])
-    faster = f"{'Honoko' if H.dur < D.dur else 'Downfall'} быстрее на {abs(H.dur - D.dur):.0f} с. " if kill else "Убийства у обоих пока нет, сравниваются лучшие попытки. "
+    faster = f"{'Honoko' if H.dur < D.dur else 'Downfall'} быстрее на {abs(H.dur - D.dur):.0f} с. " if kill else f"Босса убил только {CD.WHO[by]}. " if by else "Убийства у обоих пока нет, сравниваются лучшие попытки. "
     verdict = f["verdict"] or f"{faster}Смерти: {ndeaths(H)} у Honoko и {ndeaths(D)} у Downfall."
     better = f'''<section><h2>Что улучшить</h2><div class="two"><div><h3><i class="sw a"></i>Honoko</h3>{ul(f["up_h"])}</div><div><h3><i class="sw b"></i>Downfall</h3>{ul(f["up_d"])}</div></div></section>''' if f["up_h"] or f["up_d"] else ""
     hpt = "Здоровье босса" if len(f["hp"]) == 1 else "Здоровье боссов, среднее"
     dt = lambda x: deaths(x) if ndeaths(x) else "<p>Никто не погиб.</p>"
     body = f'''
-<section><h2>{esc(f["name"])}: Honoko и Downfall</h2><p>{esc(verdict)}</p>
+<section><h2>{esc(f["name"])}: Honoko и Downfall</h2><p>{esc(verdict)}</p>{f'<p class="note">{esc(CD.NOTE)}</p>' if CD.NOTE else ""}
 {table(["", '#<i class="sw a"></i>Honoko', '#<i class="sw b"></i>Downfall'], rows)}
-<p class="muted">Логи: <a href="{H.url}" target="_blank" rel="noopener">Honoko, бой {f["h"]}</a> · <a href="{D.url}" target="_blank" rel="noopener">Downfall, бой {f["d"]}</a>. Зелёным отмечен лучший показатель.</p></section>
+<p class="muted">Логи: <a href="{H.url}" target="_blank" rel="noopener">Honoko, бой {f["h"]}</a> · <a href="{D.url}" target="_blank" rel="noopener">Downfall, бой {f["d"]}</a>. Зелёным отмечен лучший показатель.</p></section>{pulls()}
 <section><h2>{hpt}</h2>{RL}{chart(hpt + ", %", [dict(name="Honoko", color="#3987e5", pts=hp_line(H, f["hp"])), dict(name="Downfall", color="#d95926", pts=hp_line(D, f["hp"]))])}
 <p class="muted">{"Показан " + esc(f["hp"][0]) + "." if len(f["hp"]) == 1 else "Учтены: " + esc(", ".join(f["hp"])) + "."}</p></section>
 <section><h2>От чего рейд получал урон</h2>{table(["Способность", "Что делает", "#Honoko", "#Downfall"], mrows)}
@@ -146,12 +153,20 @@ def work(slug):
     return slug, r(C.H), r(C.D), hstat(C.H, C.LU) if f["hunt"] else None, hstat(C.D, C.SW) if f["hunt"] else None, {k: v for k, v in C.WH.items() if "en" in v}  # без устаревших записей кэша
 
 
+def solo_tiles(R):
+    t = lambda v, l: f'<div class="tile"><b>{v}</b><span>{l}</span></div>'; out = ""
+    for f in CD.SOLO:
+        j = "hd".index(f["by"]); q, o = R[f["slug"]][j], R[f["slug"]][1 - j]; w, z = CD.WHO[f["by"]], CD.WHO["hd"[1 - j]]
+        out += t(mmss(q["dur"]), f"{esc(f['name'])}: убийство, {w}") + t(q["dead"], "смертей в бою с убийством") + t(CD.WIPES.get(f["slug"], (0, 0))[j], f"неудачных попыток до убийства, {w}") + t(f"{o['left']:.1f}%".replace(".", ","), f"лучшая попытка, {z}")
+    return out
+
+
 def overview(R):
     boss = lambda f, fl: f'<td><a class="boss" href="{fl(f)}"><img src="{CD.icon(f)}" alt="">{esc(f["name"])}</a></td>'; kills = CD.KILLS
     rr = []
     for f in CD.FIGHTS:
         if not f["d"]: continue
-        h, d, *_ = R[f["slug"]]; w = CD.WIPES.get(f["slug"], (0, 0)); k = f["kill"]; T = lambda q: mmss(q["dur"]) if q["kill"] else f"{q['left']:.1f}% HP".replace(".", ","); hw = h["dur"] < d["dur"] if k else h["left"] < d["left"]
+        h, d, *_ = R[f["slug"]]; w = CD.WIPES.get(f["slug"], (0, 0)); k = f["kill"]; T = lambda q: mmss(q["dur"]) if q["kill"] else f"{q['left']:.1f}% HP".replace(".", ","); hw = f["by"] == "h" if f.get("by") else h["dur"] < d["dur"] if k else h["left"] < d["left"]
         rr.append([boss(f, CD.raid_file), tn(T(h), hw), tn(T(d), not hw), tn(num(h["dps"]), h["dps"] > d["dps"]), tn(num(d["dps"]), d["dps"] > h["dps"]), tn(h["dead"], k and h["dead"] < d["dead"]), tn(d["dead"], k and d["dead"] < h["dead"]), tn(w[0]), tn(w[1]), tn(pct(h["speed"])), tn(pct(d["speed"]))])
     hr, dv = [], lambda v: mmss(v) if v else '<span class="muted">хватило</span>'
     for f in CD.HUNT:
@@ -179,13 +194,15 @@ def overview(R):
 <li><b>Бои с несколькими целями.</b> {sp("volley")}, {sp("trap")} и {sp("multi")} решают на Council of Thorns, Onyxia и Nythus. Именно там самое большое отставание по процентилям или упущенный урон.</li>
 <li><b>Одна цель.</b> Здесь всё хорошо: ротация совпадает с Soul Walker. Остаётся меньше прерывать {sp("auto")} движением, это видно на Ancient of Decay и Stillwind.</li></ol></section>'''
     if not CD.MANUAL:  # новый рейд: только посчитанные числа, без выводов прошлого рейда
-        i = body.index("<p>Оба статика"); body = body[:i] + f"<p>Убиты обоими: {len(kills)}. Без убийства хотя бы у одного: {len(CD.PAIRS) - len(kills)}, там сравниваются лучшие попытки.</p>" + body[body.index("</p>", i) + 4:]
+        i = body.index("<p>Оба статика"); body = body[:i] + ("<p>" + " ".join(f"{esc(f['name'])}: убил только {CD.WHO[f['by']]}, у второго статика взята лучшая попытка." for f in CD.SOLO) + "</p>" if CD.SOLO and not kills else f"<p>Убиты обоими: {len(kills)}. Без убийства хотя бы у одного: {len(CD.PAIRS) - len(kills)}, там сравниваются лучшие попытки.</p>") + (f'<p class="note">{esc(CD.NOTE)}</p>' if CD.NOTE else "") + body[body.index("</p>", i) + 4:]
         i = body.index('<p class="muted">Скорость — процентиль'); body = body[:i] + '<p class="muted">Скорость — процентиль WCL по времени убийства.</p></section>'
-        if hr: body += f'''<section><h2>Luna Nightwhisper и Soul Walker</h2><p>Медиана процентилей: {med(2)} у Luna и {med(3)} у Soul Walker. Luna впереди на {wins} боссах из {len(hs)}. Мана кончалась в {dryn[0]} боях у Luna и в {dryn[1]} у Soul Walker; зелий маны и рун выпито {mp[0]} и {mp[1]}.</p>{table(["Босс", *["#Luna", "#Soul Walker"] * 4], hr, "pairs", ["DPS", "Процентиль WCL", "Мана кончилась", "Мана и руны"])}</section>'''
+        if CD.SOLO and not kills:  # общих убийств нет: вместо нулей показываем, кто убил
+            p = body.index('<div class="tiles">'); e = body.index("</div>\n", p); body = body[:p] + '<div class="tiles">' + solo_tiles(R) + body[e:]
+        if hr: body += f'''<section><h2>Luna Nightwhisper и Soul Walker</h2><p>{f"Медиана процентилей: {med(2)} у Luna и {med(3)} у Soul Walker. Luna впереди на {wins} боссах из {len(hs)}. Мана кончалась в {dryn[0]} боях у Luna и в {dryn[1]} у Soul Walker; зелий маны и рун выпито {mp[0]} и {mp[1]}." if hs else "Процентиль WCL даёт только за убийство, поэтому у одного из охотников его нет. Подробный разбор открывается по названию босса."}</p>{table(["Босс", *["#Luna", "#Soul Walker"] * 4], hr, "pairs", ["DPS", "Процентиль WCL", "Мана кончилась", "Мана и руны"])}</section>'''
     cut = body.find("<section><h2>Luna Nightwhisper и Soul Walker</h2>")
     if cut >= 0: page("luna.html", "Luna и Soul Walker", '<section><h2>Гайд</h2><p><a href="../2026-12-26/guide.html"><b>Гайд на The Wild King</b></a>: ротация, бой по времени, что и когда пить.</p></section>' + body[cut:], kind="luna"); body = body[:cut]
     page("all.html", "Honoko и Downfall: все боссы", body)
-    jsave(CACHE / f"sum_{CD.DATE}.json", dict(kills=len(kills), fast=fast, time=tm, deaths=dd, wipes=ww))
+    jsave(CACHE / f"sum_{CD.DATE}.json", dict(kills=len(kills), fast=fast, time=tm, deaths=dd, wipes=ww, solo=solo_tiles(R) if CD.SOLO and not kills else ""))
 
 
 if __name__ == "__main__":

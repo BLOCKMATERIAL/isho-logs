@@ -35,7 +35,7 @@ def main():
         a, b = best(by[0][enc]), best(by[1][enc]); names = [{who[j][i] for i in f["friendlyPlayers"]} for j, f in enumerate((a, b))]
         same = abs(rep[0]["startTime"] + a["startTime"] - rep[1]["startTime"] - b["startTime"]) < 30000 and len(names[0] & names[1]) > len(names[0]) / 2
         slug = known[enc]["slug"] if enc in known else re.sub(r"\W+", "-", a["name"].lower()).strip("-"); kill = bool(a["kill"] and b["kill"])
-        fights.append(dict(slug=slug, name=a["name"], enc=enc, h=a["id"], d=None if same else b["id"], kill=kill, hunt=HUNTERS[0] in names[0] and HUNTERS[1] in (names[0] if same else names[1])))
+        fights.append(dict(slug=slug, name=a["name"], enc=enc, h=a["id"], d=None if same else b["id"], kill=kill, by=None if same or a["kill"] == b["kill"] else "h" if a["kill"] else "d", hunt=HUNTERS[0] in names[0] and HUNTERS[1] in (names[0] if same else names[1])))
         if not same: wipes[slug] = [sum(not f["kill"] for f in g[enc]) for g in by]; zones.append(a["gameZone"]["name"])
     for enc in by[1]:
         if enc not in by[0]: print("пропуск, нет у Honoko:", by[1][enc][0]["name"])
@@ -58,7 +58,7 @@ def main():
         p = prev.get(f["slug"], {}); keep = (p.get("h"), p.get("d")) == (f["h"], f["d"])
         f.update({k: p.get(k, v) if keep else v for k, v in txt.items()})
         if keep: f["bosses"], f["hp"] = p["bosses"], p["hp"]
-    jsave(out, dict(date=date, zone=old.get("zone") or max(set(zones), key=zones.count), codes=codes, manual=old.get("manual", False), star=old.get("star", []), wipes=wipes, fights=fights), indent=1)
+    jsave(out, dict(date=date, zone=old.get("zone") or max(set(zones), key=zones.count), codes=codes, manual=old.get("manual", False), star=old.get("star", []), note=old.get("note", ""), pulls=old.get("pulls", []), wipes=wipes, fights=fights), indent=1)
     print("записано:", out.name, "боссов:", len(fights), "\nдальше: python build_site.py", date)
 
 

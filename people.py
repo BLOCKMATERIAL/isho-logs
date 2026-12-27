@@ -3,7 +3,9 @@ from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 import build_compare as C, compare_data as CD, probe, re
 from common import HERE, jload, jsave
-KILLS = CD.KILLS
+KILLS = CD.KILLS or CD.SOLO
+SIDES = "hd" if CD.KILLS else "".join(k for k in "hd" if any(f["by"] == k for f in KILLS))  # если общих убийств нет, берём бои того, кто убил
+HAVE = [(k, f) for f in KILLS for k in SIDES if CD.KILLS or f["by"] == k]
 HPS = HERE / "data" / "cache" / f"hps_{CD.DATE}.json"
 PRE = re.compile(r"Elixir|Flask|Distilled Wisdom|Supreme Power|Greater Strength|Arcane Elixir|Firewater|Fire Power|Shadow Power|Juju|Titans|Mageblood|Stout|Phalanx|Arthas|Troll's Blood|Stoneshield|Nature Power|Demon Slaying|Rumsey")
 POT = re.compile(r"Potion|Restore Mana|Dark Rune|Mighty Rage|Spellblasting|Rage of the Farseer|Healthstone")
@@ -12,10 +14,11 @@ POT = re.compile(r"Potion|Restore Mana|Dark Rune|Mighty Rage|Spellblasting|Rage 
 def hps():
     """Процентили хилов по лечению: один запрос на отчёт, дальше из кэша."""
     old = jload(HPS) if HPS.exists() else {}
-    if all(f"{k}{f[k]}" in old for f in KILLS for k in "hd"): return old
+    if all(f"{k}{f[k]}" in old for k, f in HAVE): return old
     tok, out = probe.token(*probe.load_env()), {}
     for j, k in enumerate("hd"):
-        r = probe.gql(tok, "query($c:String!,$f:[Int]!){rateLimitData{pointsSpentThisHour} reportData{report(code:$c){hps:rankings(fightIDs:$f,playerMetric:hps)}}}", {"c": CD.CODE[j], "f": [f[k] for f in KILLS]})
+        if k not in SIDES: continue
+        r = probe.gql(tok, "query($c:String!,$f:[Int]!){rateLimitData{pointsSpentThisHour} reportData{report(code:$c){hps:rankings(fightIDs:$f,playerMetric:hps)}}}", {"c": CD.CODE[j], "f": [f[k] for q, f in HAVE if q == k]})
         if r.get("errors"): raise SystemExit(r["errors"])
         for x in r["data"]["reportData"]["report"]["hps"]["data"]: out[f"{k}{x['fightID']}"] = {c["name"]: c["rankPercent"] for c in x["roles"]["healers"]["characters"]}
         print(r["data"]["rateLimitData"])
@@ -25,6 +28,7 @@ def hps():
 def fight(slug):
     f = next(q for q in CD.FIGHTS if q["slug"] == slug); C.setup(f); out = {}
     for k, x in (("h", C.H), ("d", C.D)):
+        if not any(q == k and g["slug"] == slug for q, g in HAVE): continue
         P = {}; hurt, dead, pot, casts = Counter(), {}, Counter(), Counter()
         for e in x.E:
             t, s, ty = e.get("targetID"), e.get("sourceID"), e["type"]
@@ -48,7 +52,7 @@ def load():
     hp = hps()
     with ProcessPoolExecutor(5) as ex: R = dict(ex.map(fight, [f["slug"] for f in KILLS]))
     for r in R.values():
-        for k in "hd":
+        for k in r:
             for n, p in r[k]["P"].items():
                 if p["role"] == "healers": p["pct"] = hp.get(f"{k}{r[k]['fid']}", {}).get(n)
     return R
