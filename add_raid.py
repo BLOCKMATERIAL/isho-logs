@@ -58,7 +58,7 @@ def main():
         p = prev.get(f["slug"], {}); keep = (p.get("h"), p.get("d")) == (f["h"], f["d"])
         f.update({k: p.get(k, v) if keep else v for k, v in txt.items()})
         if keep: f["bosses"], f["hp"] = p["bosses"], p["hp"]
-    jsave(out, dict(date=date, zone=old.get("zone") or max(set(zones), key=zones.count), codes=codes, manual=old.get("manual", False), star=old.get("star", []), note=old.get("note", ""), pulls=old.get("pulls", []), wipes=wipes, fights=fights), indent=1)
+    jsave(out, dict(date=date, zone=old.get("zone") or max(set(zones), key=zones.count), codes=codes, manual=old.get("manual", False), star=old.get("star", []), note=old.get("note", ""), pulls=old.get("pulls", []), evening=old.get("evening"), wipes=wipes, fights=fights), indent=1)
     print("записано:", out.name, "боссов:", len(fights), "\nдальше: python build_site.py", date)
 
 

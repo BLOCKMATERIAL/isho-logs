@@ -101,3 +101,4 @@ table.todo td { vertical-align:top; padding:16px 10px; } table.todo ul { margin:
   .heat td:first-child, .heat th:first-child, .pairs td:first-child, .pairs tr:not(.gr) th:first-child { position:sticky; left:0; z-index:1; background:var(--card); } .boss img { display:none; } .pairs td:first-child { min-width:115px; }
   .todo thead { display:none; } .todo tr { display:block; padding:12px 0; border-bottom:1px solid var(--line); } table.todo td { display:block; border:0; padding:4px 0; }
 }
+.ok { color:#8be695; } p.ok { margin:8px 0 0; font-size:15px; }

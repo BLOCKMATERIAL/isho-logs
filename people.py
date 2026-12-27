@@ -8,6 +8,7 @@ SIDES = "hd" if CD.KILLS else "".join(k for k in "hd" if any(f["by"] == k for f 
 HAVE = [(k, f) for f in KILLS for k in SIDES if CD.KILLS or f["by"] == k]
 HPS = HERE / "data" / "cache" / f"hps_{CD.DATE}.json"
 PRE = re.compile(r"Elixir|Flask|Distilled Wisdom|Supreme Power|Greater Strength|Arcane Elixir|Firewater|Fire Power|Shadow Power|Juju|Titans|Mageblood|Stout|Phalanx|Arthas|Troll's Blood|Stoneshield|Nature Power|Demon Slaying|Rumsey")
+FLASK = re.compile("Flask|Distilled|Titans|Supreme Power")
 POT = re.compile(r"Potion|Restore Mana|Dark Rune|Mighty Rage|Spellblasting|Rage of the Farseer|Healthstone")
 
 

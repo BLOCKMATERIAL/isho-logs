@@ -1,7 +1,8 @@
 """people.html: кто где проседает и что подтянуть. Собирается вместе с build_all.py."""
 from collections import Counter
 from statistics import median
-import build_compare as C, compare_data as CD, people
+import build_compare as C, compare_data as CD, evening, people
+from common import CACHE, jload, jsave
 from build_compare import CC, esc, mmss, page, pct, table, td, tn
 
 ENCH = {0: "шлем", 1: "шея", 4: "грудь", 6: "ноги", 7: "ступни", 8: "запястья", 9: "кисти рук", 14: "спина", 15: "оружие"}
@@ -37,28 +38,60 @@ def collect(R):
     return A
 
 
+def must(a):
+    """Подготовка: то, что закрывается до рейда и не зависит от боя."""
+    out, q, ev = [], a["q"], a.get("ev"); last = list(q.values())[-1]
+    miss = [t for s, t in ENCH.items() if last["ench"].get(s) is False]
+    if miss: out.append(f"<b>Чары, {len(miss)}:</b> " + ", ".join(miss) + ".")
+    n, pots = (ev["n"], ev["pot"]) if ev else (len(q), sum(p["pot"] for p in q.values()))
+    if n > 1 and (pots == 0 if a["role"] == "tanks" else pots / n < .6):
+        out.append(f"<b>Зелья:</b> {pots} за {n} {'пулов' if ev else 'боёв'}. " + ("Брать лечебные и защитные." if a["role"] == "tanks" else "Нужно минимум одно за бой: " + ("боевое." if a["cls"] not in MANA else "боевое или мана." if a["spec"] in MELEE else "мана или руна.")))
+    pre = ev["pre"] if ev else [len(p["pre"]) for p in q.values()]; fl = ev["flask"] if ev else any(people.FLASK.search(x) for p in q.values() for x in p["pre"])
+    if median(pre) <= 1 and not fl: out.append("<b>Эликсиры:</b> перед боем не больше одного, настоя нет.")
+    elif ev and ev["same_role"] and len(pre) > 3 and median(pre[-2:]) <= median(pre[:3]) - 2: out.append(f"<b>Эликсиры:</b> в начале вечера {median(pre[:3]):.0f}, в конце {median(pre[-2:]):.0f}. Обновлять до последнего пула.")
+    nf = ev["nofood"] if ev else sum(not p["food"] for p in q.values())
+    if nf >= 2: out.append(f"<b>Еда:</b> не было в {nf} {'пулах' if ev else 'боях'} из {n}.")
+    if last["ilvl"] < a["raid_ilvl"] - 4: out.append(f'<b>Экипировка:</b> уровень {last["ilvl"]:.0f}, у рейда около {a["raid_ilvl"]:.0f}. Нужны вещи в первую очередь.')
+    return out
+
+
 def advice(a):
-    out, use, m = [], a["use"], a["med"]; last = list(a["q"].values())[-1]
+    """Игра в бою: процентили, смерти, ошибки на механиках."""
+    out, use, m, ev = [], a["use"], a["med"], a.get("ev")
     low = [(s, p) for s, p in use.items() if p["pct"] is not None and p["pct"] < 50 and p["pct"] <= m - 25]
     if low: out.append("<b>Проседает:</b> " + ", ".join(f'{nm[s]} ({p["pct"]}{", смерть на " + mmss(p["dead"][0][0]) if p["dead"] else ""})' for s, p in sorted(low, key=lambda z: z[1]["pct"])[:4]) + ".")
+    why = lambda t: esc("удар в ближнем бою" if t == "Melee" else t)
     ds = [(s, d) for s, p in a["q"].items() for d in p["dead"] if bad_death(d)]
-    if ds: out.append(f"<b>Смерти, {len(ds)}:</b> " + ", ".join(f'{nm[s]} {mmss(d[0])} ({esc("удар в ближнем бою" if d[1] == "Melee" else d[1])})' for s, d in ds) + ".")
+    if ds: out.append(f"<b>Смерти, {len(ds)}:</b> " + ", ".join(f"{nm[s]} {mmss(d[0])} ({why(d[1])})" for s, d in ds) + ".")
+    if ev and not ev["same_role"]: out.append(f"<b>Смена роли:</b> в бою с убийством {RN[a['role']]}, а начало вечера в другой роли, поэтому процентиль здесь грубый.")
+    if ev and len(ev["early"]) >= 2: out.append(f'<b>Ранние смерти, {len(ev["early"])}:</b> ' + ", ".join(f"пул {i} на {mmss(t)}" + (f" ({why(w)})" if w not in ("?", "Unknown Ability") else "") for i, t, w in ev["early"]) + ".")
+    if ev and ev["blast"]: out.append("<b>Дух взорвался рядом с рейдом:</b> " + ", ".join(f"пул {i} на {mmss(t)}, задело {c}" for i, t, c in ev["blast"]) + ". С Fixate уводить духа от группы.")
     b = a["peer"]
     if b and m is not None and b["med"] - m >= 15:
         t = f'<b>У кого учиться:</b> {esc(b["n"])}, та же специализация, {MED} {b["med"]}.'
         if a["cpm"] < b["cpm"] * .85 and a["role"] == "dps": t += f' Применений в минуту {a["cpm"]:.0f} против {b["cpm"]:.0f}: меньше простоев.'
         out.append(t)
     if a["hurt"] and a["hurt"] >= 1.35: out.append(f'<b>Лишний урон:</b> получает в {a["hurt"]:.1f} раза больше способностей боссов, чем соседи по роли.'.replace(".", ",", 1))
-    pots = sum(p["pot"] for p in a["q"].values()) / len(a["q"])
-    if pots < .6 and a["role"] != "tanks": out.append(f'<b>Зелья в бою:</b> {sum(p["pot"] for p in a["q"].values())} за {len(a["q"])} {"бой" if len(a["q"]) == 1 else "боёв"}. ' + ("Нужны зелья маны и руны." if a["cls"] in MANA else "Нужны боевые зелья."))
-    pre = [p["pre"] for p in a["q"].values()]; fl = any(re_f in x for l in pre for x in l for re_f in ("Flask", "Distilled", "Titans", "Supreme Power"))
-    if median(len(l) for l in pre) <= 1 and not fl: out.append("<b>Подготовка:</b> перед боем не больше одного эликсира, настоя нет.")
-    nf = sum(not p["food"] for p in a["q"].values())
-    if nf >= 2: out.append(f"<b>Еда:</b> не было в {nf} боях из {len(a['q'])}.")
-    miss = [t for s, t in ENCH.items() if last["ench"].get(s) is False]
-    if len(miss) >= 2: out.append("<b>Нет чар:</b> " + ", ".join(miss) + ".")
-    if last["ilvl"] < a["raid_ilvl"] - 4: out.append(f'<b>Экипировка:</b> уровень {last["ilvl"]:.0f}, у рейда около {a["raid_ilvl"]:.0f}.')
     return out
+
+
+def closed(A):
+    """Чары, которых не было в прошлом рейде и которые теперь есть. Пробелы этой даты сохраняются для следующей."""
+    f = lambda d: CACHE / f"ench_{d}.json"; now = {f"{k}|{n}": [s for s in ENCH if list(a["q"].values())[-1]["ench"].get(s) is False] for (k, n), a in A.items()}; jsave(f(CD.DATE), now)
+    i = CD.RAIDS.index(CD.DATE); old = jload(f(CD.RAIDS[i - 1])) if i and f(CD.RAIDS[i - 1]).exists() else {}
+    for (k, n), a in A.items():
+        l = list(a["q"].values())[-1]["ench"]; a["done"] = [ENCH[s] for s in old.get(f"{k}|{n}", []) if l.get(s)]
+
+
+def common(A, k, ev=None):
+    """Что закрыть всему рейду."""
+    g = [a for a in A.values() if a["k"] == k]; sl = Counter(t for a in g for s, t in ENCH.items() if list(a["q"].values())[-1]["ench"].get(s) is False); bad = sum(any(list(a["q"].values())[-1]["ench"].get(s) is False for s in ENCH) for a in g)
+    out = [f"<b>Чары:</b> пробелы у {bad} из {len(g)} игроков, слотов без чар: {sum(sl.values())}. Чаще всего: " + ", ".join(f"{t} ({c})" for t, c in sl.most_common(4)) + "."] if sl else []
+    if ev:
+        t = ev["tot"]; out += [f"<b>Лечебные зелья и камни здоровья:</b> {t['heal']} на весь рейд за {t['n']} пулов. Камень здоровья брать у чернокнижника перед каждым пулом и жать ниже половины здоровья.",
+            f"<b>Chain Lightning:</b> {t['chain']} смертей за вечер. С каждым прыжком она бьёт примерно на треть сильнее. Держать 12 метров друг от друга, обоих танков ставить отдельно от ближнего боя.",
+            f"<b>Духи:</b> {t['blast']} взрывов задели троих и больше. Игрок с Fixate уходит от группы, остальные сразу убивают духа."]
+    return "<ul>" + "".join(f"<li>{x}</li>" for x in out) + "</ul>"
 
 
 ROLE = {"tanks": 0, "healers": 1, "dps": 2}; RN = {"tanks": "танк", "healers": "хил", "dps": "урон"}
@@ -81,18 +114,23 @@ def heat(A, k):
 
 
 def todo(A, k):
-    rows = []
-    for a in sorted((a for a in A.values() if a["k"] == k), key=lambda a: a["med"]):
-        c, t = level(a); ad = advice(a); rows.append([f'<td class="name">{who(a)}</td>', td(f'<span class="lv {c}">{t}</span><br><span class="muted">{MED} {a["med"]}</span>'), td("<ul>" + "".join(f"<li>{x}</li>" for x in ad) + "</ul>" if ad else "Заметных просадок нет.")])
-    return table(["Игрок", "Оценка", "Что подтянуть"], rows, "todo")
+    rows = []; li = lambda x: "<ul>" + "".join(f"<li>{t}</li>" for t in x) + "</ul>"
+    for a, mu in sorted(((a, must(a)) for a in A.values() if a["k"] == k), key=lambda z: (-len(z[1]), z[0]["med"])):
+        c, t = level(a); ad = advice(a); done = f'<p class="ok">Закрыто с прошлого рейда: {", ".join(a["done"])}.</p>' if a.get("done") else ""
+        rows.append([f'<td class="name">{who(a)}</td>', td(f'<span class="lv {c}">{t}</span><br><span class="muted">{MED} {a["med"]}</span>'), td((li(mu) if mu else '<span class="ok">Подготовка закрыта</span>') + done), td(li(ad) if ad else "Заметных ошибок нет.")])
+    return table(["Игрок", "Оценка по WCL", "Обязательно закрыть до рейда", "Подтянуть в бою"], rows, "todo")
 
 
 def build():
-    R = people.load() if people.KILLS else {}; A = collect(R)
+    R = people.load() if people.KILLS else {}; A = collect(R); closed(A); ev = evening.load() if evening.EV else None
+    for (k, n), a in A.items():
+        if ev and k == evening.EV["side"] and n in ev["P"]: a["ev"] = ev["P"][n]
     if A and len(people.SIDES) == 1:
         k = people.SIDES; w = CD.WHO[k]; ks = ", ".join(esc(f["name"]) for f in people.KILLS)
         page("people.html", "Кому что подтянуть", f'''<section><h2>Кому что подтянуть: {w}</h2><p>По убийству: {ks}. Число — процентиль WCL за этот бой: у дд и танков по урону, у хилов по лечению. Меньше 35 — подтянуть срочно, до 65 — есть запас.</p>
-<p class="note">Это один бой, поэтому оценка грубее, чем за целый рейд. Низкий урон бывает из-за роли: танк держит босса, кто-то больше бил духов.</p>{todo(A, k)}</section>''', kind="people"); return A
+<p class="note">Это один бой, поэтому оценка грубее, чем за целый рейд. Низкий урон бывает из-за роли: танк держит босса, кто-то больше бил духов.</p></section>
+<section><h2>Обязательно всему рейду</h2>{common(A, k, ev)}</section>
+<section><h2>Обязательно каждому</h2><p>Слева то, что закрывается до рейда: чары, зелья, эликсиры, еда. Справа ошибки в бою{f" за все {ev['tot']['n']} пулов вечера" if ev else ""}. Сверху те, у кого больше незакрытого.</p>{todo(A, k)}<p class="muted">Ранняя смерть — среди первых пяти в пуле. Взрыв духа засчитан тому, за кем дух шёл, и только если задело троих и больше. Чары взяты из экипировки в бою с убийством.</p></section>''', kind="people"); return A
     if {k for k, _ in A} != {"h", "d"}: page("people.html", "Кому что подтянуть", "<section><h2>Кому что подтянуть</h2><p>Для этого рейда пока нет процентилей WCL: нужны боссы, которых убили оба статика. Если убийства были, пересобери страницу позже.</p></section>", kind="people"); return A
     urgent = lambda k: ", ".join(f'{esc(a["n"])} ({a["med"]})' for a in sorted((a for a in A.values() if a["k"] == k and level(a)[0] == "lv1"), key=lambda a: a["med"])) or "никого"
     best = lambda k: ", ".join(f'{esc(a["n"])} ({a["med"]})' for a in sorted((a for a in A.values() if a["k"] == k), key=lambda a: -a["med"])[:4])
@@ -105,9 +143,9 @@ def build():
 <section><h2>Кому что подтянуть</h2><p>По боссам, которых убили оба статика: {len(R)}. Число — процентиль WCL, медиана показывает обычный уровень игрока. Меньше 35 — подтянуть срочно, до 65 — есть запас.</p>
 <div class="two">{side("h", "a", "Honoko")}{side("d", "b", "Downfall")}</div></section>
 <section><h2>Honoko: кто где проседает</h2>{heat(A, "h")}<p class="muted">{DEAD} — смерть в этом бою. Бледные ячейки не входят в медиану: другая роль или особая задача. Наведи курсор на ячейку, чтобы увидеть детали.</p></section>
-<section><h2>Honoko: что подтянуть</h2>{todo(A, "h")}</section>
+<section><h2>Honoko: обязательно закрыть</h2>{common(A, "h")}{todo(A, "h")}</section>
 <section><h2>Downfall: кто где проседает</h2>{heat(A, "d")}<p class="muted">{DEAD} — смерть в этом бою. Бледные ячейки не входят в медиану.</p></section>
-<section><h2>Downfall: что подтянуть</h2>{todo(A, "d")}</section>
+<section><h2>Downfall: обязательно закрыть</h2>{common(A, "d")}{todo(A, "d")}</section>
 <section><h2>Как читать</h2><ul><li>У дд и танков процентиль считается по урону, у хилов по лечению. Низкий урон танка не значит, что он плохо держит босса, а лечение хила зависит от того, сколько урона получает рейд.</li>
 <li>Лишний урон считается без ударов в ближнем бою и сравнивается внутри группы: ближний бой, дальний бой, хилы. Часть этого урона может быть заданием рейда.</li><li>Чары взяты из экипировки в последнем бою. Для колец, пояса, плеч и аксессуаров чары не проверяются.</li><li>Ротация здесь не разбирается: таблица показывает, где искать причину.</li></ul></section>'''
     page("people.html", "Кому что подтянуть", body, kind="people"); return A
