@@ -123,7 +123,7 @@ def page(fn, title, body, slug=None, kind=None):
     top = [("../index.html", "Все даты", False), ("all.html", "Все боссы", kind is None)]
     if r: top.append((CD.raid_file(r), "Рейды", kind == "raid"))
     top.append(("people.html", "Кому что подтянуть", kind == "people"))
-    if kind in ("luna", "hunters"): top.append(("luna.html", "Luna и Soul Walker", True))  # личный раздел: в меню виден только внутри него
+    if kind in ("luna", "hunters", "guide"): top += [("luna.html", "Luna и Soul Walker", kind != "guide"), ("../2026-12-26/guide.html", "Гайд Wild King", kind == "guide")]  # личный раздел: в меню виден только внутри него
     nav = "".join(f'<a href="{f}"{" aria-current=page" if on else ""}>{t}</a>' for f, t, on in top)
     if kind in ("raid", "hunters"):
         fl, l = (CD.raid_file, CD.PAIRS) if kind == "raid" else (CD.hunt_file, CD.HUNT)

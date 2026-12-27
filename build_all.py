@@ -183,7 +183,7 @@ def overview(R):
         i = body.index('<p class="muted">Скорость — процентиль'); body = body[:i] + '<p class="muted">Скорость — процентиль WCL по времени убийства.</p></section>'
         if hr: body += f'''<section><h2>Luna Nightwhisper и Soul Walker</h2><p>Медиана процентилей: {med(2)} у Luna и {med(3)} у Soul Walker. Luna впереди на {wins} боссах из {len(hs)}. Мана кончалась в {dryn[0]} боях у Luna и в {dryn[1]} у Soul Walker; зелий маны и рун выпито {mp[0]} и {mp[1]}.</p>{table(["Босс", *["#Luna", "#Soul Walker"] * 4], hr, "pairs", ["DPS", "Процентиль WCL", "Мана кончилась", "Мана и руны"])}</section>'''
     cut = body.find("<section><h2>Luna Nightwhisper и Soul Walker</h2>")
-    if cut >= 0: page("luna.html", "Luna и Soul Walker", body[cut:], kind="luna"); body = body[:cut]
+    if cut >= 0: page("luna.html", "Luna и Soul Walker", '<section><h2>Гайд</h2><p><a href="../2026-12-26/guide.html"><b>Гайд на The Wild King</b></a>: ротация, бой по времени, что и когда пить.</p></section>' + body[cut:], kind="luna"); body = body[:cut]
     page("all.html", "Honoko и Downfall: все боссы", body)
     jsave(CACHE / f"sum_{CD.DATE}.json", dict(kills=len(kills), fast=fast, time=tm, deaths=dd, wipes=ww))
 
@@ -193,4 +193,4 @@ if __name__ == "__main__":
     with ProcessPoolExecutor(5) as ex:
         for slug, a, b, c, d, w in ex.map(work, [f["slug"] for f in CD.FIGHTS]): R[slug] = (a, b, c, d); C.WH.update(w)
     for q in (("item", 13444), ("spell", 27869), ("spell", 1251940)): wh(*q)
-    overview(R); import build_people; build_people.build(); jsave(C.WF, C.WH); print("готово:", len(list(OUT.glob("*.html"))), "страниц")
+    overview(R); import build_people, build_guide; build_people.build(); CD.DATE == build_guide.DATE and build_guide.ready() and build_guide.build(); jsave(C.WF, C.WH); print("готово:", len(list(OUT.glob("*.html"))), "страниц")

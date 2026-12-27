@@ -83,6 +83,7 @@ tbody tr:hover > td { background:var(--card2); } tbody tr:last-child td { border
 /* таланты */
 .tal { display:flex; flex-wrap:wrap; gap:14px 12px; } .t { position:relative; width:42px; height:42px; border-radius:6px; border:2px solid var(--line); background:#000 center/cover; } .t.part { border-color:var(--good); } .t.max { border-color:var(--gold); } .t.diff { outline:3px solid #ff7b00; outline-offset:2px; }
 .t b { position:absolute; right:-6px; bottom:-7px; min-width:19px; padding:0 4px; text-align:center; font-size:13px; line-height:18px; color:var(--gold); background:#000; border-radius:4px; }
+.plan td:first-child { font-size:17px; color:var(--gold); } .plan td, ol.todo li { line-height:1.75; }
 ol.todo > li { margin:14px 0; padding-left:4px; }
 
 /* кому что подтянуть */
