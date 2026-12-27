@@ -1,0 +1,444 @@
+{
+ "date": "2026-12-26",
+ "zone": "Hyjal Summit",
+ "codes": [
+  "G2PX7zv9nByHcZrF",
+  "q1zpJFjMTm8cCGWQ"
+ ],
+ "manual": true,
+ "star": [
+  [
+   "h",
+   "Solo Pack"
+  ],
+  [
+   "d",
+   "Downfall Soulreaper"
+  ]
+ ],
+ "wipes": {
+  "kathris": [
+   1,
+   1
+  ],
+  "gloomlurker": [
+   0,
+   1
+  ],
+  "anara": [
+   0,
+   1
+  ],
+  "minderel": [
+   1,
+   0
+  ],
+  "council": [
+   8,
+   6
+  ],
+  "nythus": [
+   2,
+   2
+  ],
+  "wildking": [
+   4,
+   6
+  ]
+ },
+ "fights": [
+  {
+   "slug": "onyxia",
+   "name": "Onyxia",
+   "enc": 251084,
+   "h": 1,
+   "d": null,
+   "bosses": [
+    "Onyxia"
+   ],
+   "verdict": "",
+   "up_h": [],
+   "up_d": [],
+   "hv": "Общий рейд: Luna и Soul Walker стояли в одном бою, поэтому это самое честное сравнение. По самому боссу они равны (процентили 84 и 83). Soul Walker впереди за счёт Onyxian Whelp: по ним ушло 18% его урона, у Luna 1%.",
+   "hl": [
+    "Ставить Explosive Trap и Volley под выход Onyxian Whelp. У Soul Walker три ловушки дали 72 DPS.",
+    "Пить ману. На длинном бою запас Luna кончился к третьей минуте, а бой шёл ещё больше двух."
+   ],
+   "hp": [
+    "Onyxia"
+   ],
+   "kill": true,
+   "hunt": true
+  },
+  {
+   "slug": "bandalar",
+   "name": "Bandalar, Summit Guardian",
+   "enc": 3337,
+   "h": 3,
+   "d": 3,
+   "bosses": [
+    "Bandalar, Summit Guardian"
+   ],
+   "verdict": "Ровный бой: разница четыре секунды, смертей нет ни у кого. Downfall чуть быстрее, Honoko заметно аккуратнее по полученному урону.",
+   "up_h": [
+    "Немного добавить темпа: рейд Downfall нанёс на 3% больше урона в секунду."
+   ],
+   "up_d": [
+    "Получать меньше урона от Heaven's Wrath: 47 тысяч против 13 тысяч у Honoko."
+   ],
+   "hv": "Обе отличные игры: 90 и 95. По самому боссу Luna даже сильнее (процентиль 95 против 68). Soul Walker взял своё на Treant: туда ушло 38% урона против 19%.",
+   "hl": [
+    "Ставить вторую Explosive Trap на вторую волну Treant.",
+    "К концу боя мана на нуле: одна Dark Rune закрыла бы этот разрыв."
+   ],
+   "hp": [
+    "Bandalar, Summit Guardian"
+   ],
+   "kill": true,
+   "hunt": true
+  },
+  {
+   "slug": "gloomlurker",
+   "name": "Old Gloomlurker",
+   "enc": 3338,
+   "h": 6,
+   "d": 12,
+   "bosses": [
+    "Old Gloomlurker"
+   ],
+   "verdict": "Honoko быстрее на 15 секунд. Downfall получили в 2,6 раза больше урона от Writhing Agony и дали боссу восстановить 43 тысячи здоровья через Renewing Fog.",
+   "up_h": [
+    "Бой чистый, серьёзных ошибок по логу не видно."
+   ],
+   "up_d": [
+    "Лучше отрабатывать Writhing Agony: 119 тысяч урона против 45 тысяч.",
+    "Не давать Old Gloomlurker лечиться от Renewing Fog: 43 тысячи против 6 тысяч."
+   ],
+   "hv": "Разница небольшая: 80 и 88. Ротация почти одинаковая, но Soul Walker шесть раз нажал Multi-Shot по нескольким целям, а Luna ни разу.",
+   "hl": [
+    "Жать Multi-Shot, когда рядом с боссом стоят Foglurker или Mist-Forgotten Horror."
+   ],
+   "hp": [
+    "Old Gloomlurker"
+   ],
+   "kill": true,
+   "hunt": true
+  },
+  {
+   "slug": "gharalis",
+   "name": "Gharalis the Abyssal",
+   "enc": 3345,
+   "h": 8,
+   "d": 14,
+   "bosses": [
+    "Gharalis the Abyssal",
+    "Kathris"
+   ],
+   "verdict": "Время почти одинаковое, но оба прошли грязно: 3 смерти у Honoko и 6 у Downfall. Чистота прохождения у обоих 10. Gharalis приходится убивать дважды, это видно на графике.",
+   "up_h": [
+    "Следить за Boiling Water и Vicious Bite: от них погибли двое.",
+    "Поддерживать здоровье хилов и дд во время Boiling Scream."
+   ],
+   "up_d": [
+    "Пять смертей из шести случились после 2:05. Две из них сразу от Boiling Water на 2:23."
+   ],
+   "hv": "75 и 87. Мана Luna кончилась к 1:54, и темп упал. Soul Walker выпил Dark Rune и закончил бой с запасом.",
+   "hl": [
+    "Выпить Dark Rune примерно на первой минуте.",
+    "Не экономить Arcane Shot при полной мане: 21 применение против 27."
+   ],
+   "hp": [
+    "Gharalis the Abyssal"
+   ],
+   "kill": true,
+   "hunt": true
+  },
+  {
+   "slug": "kathris",
+   "name": "Kathris the Haunted",
+   "enc": 3346,
+   "h": 13,
+   "d": 23,
+   "bosses": [
+    "Kathris"
+   ],
+   "verdict": "Honoko быстрее на 24 секунды и без смертей. Downfall тоже прошли без смертей, но с меньшим уроном и лишним Haunt. У обоих до убийства был один вайп, у Honoko на 0,28%.",
+   "up_h": [
+    "Хороший бой. Можно повторять так же."
+   ],
+   "up_d": [
+    "Поднять урон рейда: 8 975 в секунду против 9 637.",
+    "Урон от Haunt 116 тысяч против 80 тысяч: длинный бой добавляет лишнее применение."
+   ],
+   "hv": "81 и 88. Luna лучше отработала Fragmented Soul, Soul Walker чаще жал Aimed Shot и Arcane Shot по боссу.",
+   "hl": [
+    "Прижимать Aimed Shot по восстановлению: 11 применений против 16.",
+    "Volley по Fragmented Soul уже хорош, оставить как есть."
+   ],
+   "hp": [
+    "Kathris"
+   ],
+   "kill": true,
+   "hunt": true
+  },
+  {
+   "slug": "ancient",
+   "name": "Ancient of Decay",
+   "enc": 3344,
+   "h": 17,
+   "d": 31,
+   "bosses": [
+    "Ancient of Decay"
+   ],
+   "verdict": "Лучший бой Downfall: на 17 секунд быстрее, скорость 94, без смертей. У Honoko четыре смерти за последние 7 секунд.",
+   "up_h": [
+    "Дожимать босса до последних применений Mycosis: от него погибли двое.",
+    "Добавить урона: 9 807 в секунду против 11 637."
+   ],
+   "up_d": [
+    "Эталонный бой, повторять."
+   ],
+   "hv": "84 и 97. Одна цель, без аддов. Soul Walker стрелял чаще: 25 автоматических выстрелов в минуту против 21 у Luna, а Aimed Shot наносил больше урона.",
+   "hl": [
+    "Меньше двигаться между выстрелами: Auto Shot даёт здесь 80 DPS разницы.",
+    "Быстрый бой сам поднимает DPS охотника: Rapid Fire действует бОльшую его часть."
+   ],
+   "hp": [
+    "Ancient of Decay"
+   ],
+   "kill": true,
+   "hunt": true
+  },
+  {
+   "slug": "battalion",
+   "name": "Time-Lost Battalion",
+   "enc": 3339,
+   "h": 23,
+   "d": 36,
+   "bosses": [
+    "Basaltus",
+    "Astraea",
+    "Vaelorian"
+   ],
+   "verdict": "Самая большая разница в чистоте. Honoko прошли без смертей и на 37 секунд быстрее. У Downfall 12 смертей, Zlaya Nastya погибла уже на 0:27.",
+   "up_h": [
+    "Разобраться, что случилось с Garry Voland: 33 DPS и всего несколько применений за бой без единой смерти."
+   ],
+   "up_d": [
+    "Fel Fire: 73 тысячи урона против 27 тысяч. Он применялся 58 раз против 18.",
+    "Fel Kindling убил троих, в том числе на 27-й секунде."
+   ],
+   "hv": "Здесь Luna сильнее: 94 против 63. Рейд Honoko жил, и Luna спокойно стреляла весь бой. Volley по двум волнам дал 64 DPS против 12 у Soul Walker.",
+   "hl": [
+    "Повторять эту игру.",
+    "Мана кончилась к 2:25, одна Dark Rune добавила бы ещё."
+   ],
+   "hp": [
+    "Basaltus",
+    "Astraea",
+    "Vaelorian"
+   ],
+   "kill": true,
+   "hunt": true
+  },
+  {
+   "slug": "sylvestris",
+   "name": "Sylvestris Dusksong",
+   "enc": 3340,
+   "h": 27,
+   "d": 44,
+   "bosses": [
+    "Sylvestris Dusksong",
+    "Stormwraith"
+   ],
+   "verdict": "Honoko быстрее на 12 секунд, 2 смерти против 5. У Sylvestris и Stormwraith общий запас здоровья, поэтому урон по двум целям сразу идёт вдвое эффективнее.",
+   "up_h": [
+    "Rain of Arrows убил двоих на 2:30.",
+    "Урон от Rain of Arrows вдвое выше, чем у Downfall."
+   ],
+   "up_d": [
+    "Storm Leap: 70 тысяч урона против 38 тысяч.",
+    "Три смерти за последние 10 секунд."
+   ],
+   "hv": "Luna впереди: 84 против 77. Автоматические выстрелы Luna по боссу были заметно сильнее. Зато Soul Walker лучше бил по двум целям: 17 Multi-Shot против 6.",
+   "hl": [
+    "Держать Serpent Sting на обеих целях и чаще жать Multi-Shot: здоровье у них общее.",
+    "Объединить сильные выстрелы Luna и Multi-Shot из ротации Soul Walker."
+   ],
+   "hp": [
+    "Sylvestris Dusksong",
+    "Stormwraith"
+   ],
+   "kill": true,
+   "hunt": true
+  },
+  {
+   "slug": "anara",
+   "name": "Anara Chillwind",
+   "enc": 3341,
+   "h": 34,
+   "d": 52,
+   "bosses": [
+    "Anara Chillwind"
+   ],
+   "verdict": "По времени ничья: 2 секунды разницы. По чистоте впереди Downfall: 1 смерть против 6.",
+   "up_h": [
+    "Starfall: 33 тысячи урона против 9 тысяч, от него погибли двое.",
+    "Umbral Venting убил Megalodon Gangsta и Skula Ka одновременно на 1:37."
+   ],
+   "up_d": [
+    "Почти чистый бой. До убийства был один вайп на 22,8%."
+   ],
+   "hv": "Luna чуть впереди: 80 против 73. Одна цель, ротации почти совпадают.",
+   "hl": [
+    "Хороший бой, менять нечего."
+   ],
+   "hp": [
+    "Anara Chillwind"
+   ],
+   "kill": true,
+   "hunt": true
+  },
+  {
+   "slug": "minderel",
+   "name": "Elder Minderel",
+   "enc": 3342,
+   "h": 42,
+   "d": 59,
+   "bosses": [
+    "Elder Minderel"
+   ],
+   "verdict": "Honoko быстрее на 29 секунд, хотя играли с пятью хилами. По 6 смертей у каждого, чистота у обоих 10.",
+   "up_h": [
+    "Удары в ближнем бою убили четверых: аддов нужно быстрее забирать танкам.",
+    "Moonfire: 169 тысяч урона против 119 тысяч."
+   ],
+   "up_d": [
+    "Bloom убил троих за шесть секунд, с 4:40 до 4:46.",
+    "Добавить урона: по скорости только 32."
+   ],
+   "hv": "Равный результат: 77 и 78. Luna выигрывает на аддах за счёт Volley и Serpent Sting, Soul Walker на Arcane Shot и Aimed Shot, потому что пил ману четыре раза.",
+   "hl": [
+    "Бой длится пять минут, а мана Luna кончилась к 2:59. Нужны 2 зелья маны и Dark Rune."
+   ],
+   "hp": [
+    "Elder Minderel"
+   ],
+   "kill": true,
+   "hunt": true
+  },
+  {
+   "slug": "stillwind",
+   "name": "Tracker Stillwind",
+   "enc": 3343,
+   "h": 46,
+   "d": 62,
+   "bosses": [
+    "Tracker Stillwind"
+   ],
+   "verdict": "Downfall быстрее на 15 секунд, но с пятью смертями. Четыре из них пришлись на одну секунду прямо перед убийством.",
+   "up_h": [
+    "Freezing Trap: 44 тысячи урона против 10 тысяч. Аккуратнее обходить ловушки.",
+    "Добавить урона по боссу: 9 044 в секунду против 9 880."
+   ],
+   "up_d": [
+    "Burning Blade: 89 тысяч против 66 тысяч.",
+    "Разобрать момент 2:40, где одновременно погибли четверо."
+   ],
+   "hv": "85 и 90. Ротации почти одинаковые. Soul Walker делал больше автоматических выстрелов: 22 в минуту против 17.",
+   "hl": [
+    "Меньше прерывать Auto Shot движением.",
+    "Dark Rune ближе к середине боя."
+   ],
+   "hp": [
+    "Tracker Stillwind"
+   ],
+   "kill": true,
+   "hunt": true
+  },
+  {
+   "slug": "council",
+   "name": "Council of Thorns",
+   "enc": 3347,
+   "h": 58,
+   "d": 72,
+   "bosses": [
+    "Baelin Ashleaf",
+    "Mave Whisperwind",
+    "Elder Sendariel",
+    "Lady Starsong"
+   ],
+   "verdict": "",
+   "up_h": [],
+   "up_d": [],
+   "hv": "",
+   "hl": [],
+   "hp": [
+    "Baelin Ashleaf",
+    "Mave Whisperwind",
+    "Elder Sendariel",
+    "Lady Starsong"
+   ],
+   "kill": true,
+   "hunt": true
+  },
+  {
+   "slug": "nythus",
+   "name": "Nythus the Dreambound",
+   "enc": 3348,
+   "h": 62,
+   "d": 75,
+   "bosses": [
+    "Nythus the Dreambound"
+   ],
+   "verdict": "Downfall быстрее на 36 секунд, хотя играли вдевятнадцатером. У Honoko 8 смертей против 4. Главный убийца у обоих Crushing Brambles.",
+   "up_h": [
+    "Crushing Brambles: 228 тысяч урона против 144 тысяч, 4 смерти.",
+    "Emerald Lightning: 97 тысяч против 23 тысяч.",
+    "Поднять урон: 9 817 в секунду против 11 140."
+   ],
+   "up_d": [
+    "Все 4 смерти от Crushing Brambles. Без них бой был бы ещё быстрее."
+   ],
+   "hv": "Цифры обманчивы: 44 против 9. Soul Walker погиб на 1:34 от Crushing Brambles, а до этого шёл быстрее Luna. Luna дожила до конца, но ни разу не нажала Volley по Crushing Bramble.",
+   "hl": [
+    "Volley по каждой волне Crushing Bramble. У Destiny Can четыре Volley дали 137 DPS и процентиль 88.",
+    "Второе Major Frenzy Potion выпито на 4:31, за три секунды до конца боя: пить его раньше, а лучше взять вместо него зелье маны."
+   ],
+   "hp": [
+    "Nythus the Dreambound"
+   ],
+   "kill": true,
+   "hunt": true
+  },
+  {
+   "slug": "wildking",
+   "name": "The Wild King",
+   "enc": 3349,
+   "h": 67,
+   "d": 80,
+   "bosses": [
+    "Valdrus Blackthorne"
+   ],
+   "verdict": "Босса пока не убил никто, сравниваем лучшие попытки. Downfall дошли до 8,2%, Honoko до 22,5%. У Downfall выше урон, и первая смерть случилась на минуту позже.",
+   "up_h": [
+    "Detonate: 116 тысяч урона против 6 тысяч. Это главная разница.",
+    "Первая смерть на 2:57, у Downfall на 4:05."
+   ],
+   "up_d": [
+    "Chain Lightning: 50 тысяч урона против 20 тысяч, несколько человек погибли одновременно.",
+    "Удержать рейд после 4:05: до убийства не хватило 8%."
+   ],
+   "hv": "570 против 621, но Luna погибла на 3:43 от Detonate. Пока оба были живы, Luna наносила больше урона.",
+   "hl": [
+    "Главное здесь пережить Detonate.",
+    "Мана кончилась к 3:25: нужны зелье маны и Dark Rune."
+   ],
+   "hp": [
+    "Valdrus Blackthorne"
+   ],
+   "kill": false,
+   "hunt": true
+  }
+ ]
+}
