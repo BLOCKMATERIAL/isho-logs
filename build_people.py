@@ -12,6 +12,8 @@ short = {"bandalar": "Bandalar", "gloomlurker": "Gloom-lurker", "gharalis": "Gha
 nm = {f["slug"]: short.get(f["slug"], f["name"]).replace("-", "") for f in people.KILLS}
 bad_death = lambda d: d[1] not in ("Unknown Ability", "Divine Intervention", "?")
 
+DEAD = '<i class="rip" role="img" aria-label="смерть"></i>'
+
 
 def collect(R):
     A = {}
@@ -72,7 +74,7 @@ def heat(A, k):
             if not p: c.append('<td class="hc"><span class="muted">—</span></td>'); continue
             note = "держит Lady Starsong, не учитывается" if off and s == "council" and (k, a["n"]) in STAR else f"другая роль: {p['spec']}, не учитывается" if off else ""; dd = [d for d in p["dead"] if d[1] != "Divine Intervention"]
             tip = f'{f["name"]}: {p["pct"]}' + (f'; смерть на {", ".join(mmss(d[0]) for d in dd)}' if dd else "") + (f"; {note}" if note else "")
-            c.append(f'<td class="hc{" off" if off else ""}" title="{esc(tip)}">{pct(p["pct"])}{"<i>†</i>" if dd else ""}</td>')
+            c.append(f'<td class="hc{" off" if off else ""}" title="{esc(tip)}">{pct(p["pct"])}{DEAD if dd else ""}</td>')
         rows.append([f'<td class="name">{who(a)}</td>', f'<td class="hc">{pct(a["med"])}</td>', *c])
     return table(["Игрок", "Медиана", *[f'<img class="cls" src="{CD.icon(f)}" alt=""><br>{short.get(f["slug"], esc(f["name"])).replace("-", "&shy;")}' for f in people.KILLS]], rows, "heat")
 
@@ -97,9 +99,9 @@ def build():
     body = f'''
 <section><h2>Кому что подтянуть</h2><p>По боссам, которых убили оба статика: {len(R)}. Число — процентиль WCL, медиана показывает обычный уровень игрока. Меньше 35 — подтянуть срочно, до 65 — есть запас.</p>
 <div class="two">{side("h", "a", "Honoko")}{side("d", "b", "Downfall")}</div></section>
-<section><h2>Honoko: кто где проседает</h2>{heat(A, "h")}<p class="muted">† — смерть в этом бою. Бледные ячейки не входят в медиану: другая роль или особая задача. Наведи курсор на ячейку, чтобы увидеть детали.</p></section>
+<section><h2>Honoko: кто где проседает</h2>{heat(A, "h")}<p class="muted">{DEAD} — смерть в этом бою. Бледные ячейки не входят в медиану: другая роль или особая задача. Наведи курсор на ячейку, чтобы увидеть детали.</p></section>
 <section><h2>Honoko: что подтянуть</h2>{todo(A, "h")}</section>
-<section><h2>Downfall: кто где проседает</h2>{heat(A, "d")}<p class="muted">† — смерть в этом бою. Бледные ячейки не входят в медиану.</p></section>
+<section><h2>Downfall: кто где проседает</h2>{heat(A, "d")}<p class="muted">{DEAD} — смерть в этом бою. Бледные ячейки не входят в медиану.</p></section>
 <section><h2>Downfall: что подтянуть</h2>{todo(A, "d")}</section>
 <section><h2>Как читать</h2><ul><li>У дд и танков процентиль считается по урону, у хилов по лечению. Низкий урон танка не значит, что он плохо держит босса, а лечение хила зависит от того, сколько урона получает рейд.</li>
 <li>Лишний урон считается без ударов в ближнем бою и сравнивается внутри группы: ближний бой, дальний бой, хилы. Часть этого урона может быть заданием рейда.</li><li>Чары взяты из экипировки в последнем бою. Для колец, пояса, плеч и аксессуаров чары не проверяются.</li><li>Ротация здесь не разбирается: таблица показывает, где искать причину.</li></ul></section>'''

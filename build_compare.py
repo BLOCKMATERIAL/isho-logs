@@ -2,12 +2,13 @@
 Запуск: python build_site.py. API WCL не тратит.
 Числа считаются из логов; тексты выводов написаны под эту пару боёв.
 """
-import html, json, re, time, urllib.request
+import hashlib, html, json, re, time, urllib.request
 from collections import Counter, defaultdict
 from common import CACHE, HERE, jload, jsave
 import compare_data as CD
 
 OUT = HERE / "docs" / CD.DATE
+VER = hashlib.md5((HERE / "docs" / "assets" / "site.css").read_bytes()).hexdigest()[:8]  # новая версия стилей обходит кэш браузера
 REPO = "https://github.com/BLOCKMATERIAL/isho-logs"
 esc = lambda s: html.escape(str(s), quote=True)
 num = lambda v: f"{v:,.0f}".replace(",", "\u00a0")
@@ -134,7 +135,7 @@ def shell(title, head, body, assets, luna=""):
     mine = f'<a class="mine" href="{luna}">для Luna</a>' if luna else ""
     return f'''<!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>{title} | I SHO LOGS</title><link rel="icon" href="data:,"><link rel="stylesheet" href="{assets}site.css">
+<title>{title} | I SHO LOGS</title><link rel="icon" href="data:,"><link rel="stylesheet" href="{assets}site.css?v={VER}">
 <script>window.whTooltips = {{ colorLinks: false, iconizeLinks: false, renameLinks: false }};</script>
 <script src="https://wow.zamimg.com/js/tooltips.js" defer></script></head>
 <body><header><h1><a href="{assets.removesuffix("assets/")}index.html">I SHO LOGS</a></h1>{head}</header><p class="ai" role="note"><b>Это ИИ-анализ наших логов.</b> В цифрах и выводах могут быть ошибки, спорное сверяй с логом на Warcraft Logs.</p><main>{body}</main><footer><span><b>I SHO LOGS</b> · автор <b>Luna</b></span><span>{mine}<a href="{REPO}" target="_blank" rel="noopener">GitHub</a></span></footer><script src="{assets}charts.js"></script></body></html>'''
