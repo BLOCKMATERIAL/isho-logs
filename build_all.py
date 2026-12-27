@@ -151,7 +151,7 @@ def overview(R):
     rr = []
     for f in CD.FIGHTS:
         if not f["d"]: continue
-        h, d, *_ = R[f["slug"]]; w = CD.WIPES.get(f["slug"], (0, 0)); k = f["kill"]; T = lambda q: mmss(q["dur"]) if q["kill"] else f"осталось {q['left']:.1f}%".replace(".", ","); hw = h["dur"] < d["dur"] if k else h["left"] < d["left"]
+        h, d, *_ = R[f["slug"]]; w = CD.WIPES.get(f["slug"], (0, 0)); k = f["kill"]; T = lambda q: mmss(q["dur"]) if q["kill"] else f"{q['left']:.1f}% HP".replace(".", ","); hw = h["dur"] < d["dur"] if k else h["left"] < d["left"]
         rr.append([boss(f, CD.raid_file), tn(T(h), hw), tn(T(d), not hw), tn(num(h["dps"]), h["dps"] > d["dps"]), tn(num(d["dps"]), d["dps"] > h["dps"]), tn(h["dead"], k and h["dead"] < d["dead"]), tn(d["dead"], k and d["dead"] < h["dead"]), tn(w[0]), tn(w[1]), tn(pct(h["speed"])), tn(pct(d["speed"]))])
     hr, dv = [], lambda v: mmss(v) if v else '<span class="muted">хватило</span>'
     for f in CD.HUNT:
@@ -166,13 +166,13 @@ def overview(R):
 <section><h2>Honoko и Downfall: все боссы</h2>
 <p>Оба статика убили одни и те же {len(kills)} боссов Hyjal Summit, а The Wild King пока не дался никому. Honoko быстрее на {fast} боссах из {len(kills)}. По смертям и числу попыток статики почти равны.</p>
 <div class="tiles">{tile(f"{fast} : {len(kills) - fast}", "кто быстрее убил босса, Honoko : Downfall")}{tile(f"{mmss(tm[0])} / {mmss(tm[1])}", "сумма времени убийств")}{tile(f"{dd[0]} / {dd[1]}", "смертей в боях с убийством")}{tile(f"{ww[0]} / {ww[1]}", "неудачных попыток за вечер")}</div>
-{RL}{table(["Босс", "#Honoko", "#Downfall", "#DPS рейда H", "#DPS рейда D", "#Смерти H", "#Смерти D", "#Вайпы H", "#Вайпы D", "#Скорость H", "#Скорость D"], rr)}
-<p class="muted">H — Honoko, D — Downfall. Скорость — процентиль WCL по времени убийства. Для The Wild King взяты лучшие попытки. Onyxia не сравнивается: статики убивали её вместе, в обоих отчётах один и тот же бой.</p></section>
+{table(["Босс", *["#Honoko", "#Downfall"] * 5], rr, "pairs", ["Время", "DPS рейда", "Смерти", "Вайпы", "Скорость, WCL"])}
+<p class="muted">Скорость — процентиль WCL по времени убийства. Для The Wild King взяты лучшие попытки. Onyxia не сравнивается: статики убивали её вместе, в обоих отчётах один и тот же бой.</p></section>
 <section><h2>Что видно по рейдам</h2><div class="two"><div><h3><i class="sw a"></i>Honoko</h3>{ul(["Сильнее там, где важна аккуратность: Time-Lost Battalion без смертей, у Downfall их 12.", "Слабее на последних боссах: на Nythus и The Wild King рейд теряет людей и урон.", "Много лишнего урона от способностей, от которых можно уйти: Starfall на Anara, Freezing Trap на Stillwind, Detonate на The Wild King."])}</div>
 <div><h3><i class="sw b"></i>Downfall</h3>{ul(["Сильный урон в одну цель: Ancient of Decay за 1:28, скорость 94.", "Ближе к убийству The Wild King: осталось 8,2% против 22,5% у Honoko.", "Просадки случаются резко: 12 смертей на Time-Lost Battalion и 4 одновременные на Stillwind."])}</div></div></section>
 <section><h2>Luna Nightwhisper и Soul Walker</h2>
 <p>У Luna хороший уровень игры. Серый лог один, на Council of Thorns, а в {good} из {len(hs) - 1} остальных боёв процентиль 75 и выше, то есть фиолетовый. Типичный результат (медиана) — {med(2)} у Luna и {med(3)} у Soul Walker. Luna впереди на {wins} боссах из {len(hs)}.</p>
-{HL}{table(["Босс", "#DPS Luna", "#DPS Soul", "#WCL Luna", "#WCL Soul", "#Мана кончилась, Luna", "#Мана кончилась, Soul", "#Мана и руны Luna", "#Мана и руны Soul"], hr)}
+{table(["Босс", *["#Luna", "#Soul Walker"] * 4], hr, "pairs", ["DPS", "Процентиль WCL", "Мана кончилась", "Мана и руны"])}
 <p class="muted">«Мана кончилась» — когда запас впервые упал ниже 8%. «Мана и руны» — сколько раз за бой выпито {MANA(small=True)} или {RUNE(small=True)}. На Nythus Soul Walker погиб на 1:34.</p></section>
 <section><h2>Главное для Luna</h2><ol class="todo">
 <li><b>Мана.</b> Она кончалась в {dryn[0]} боях из {len(CD.FIGHTS)}, у Soul Walker в {dryn[1]}. При этом за все бои Luna не выпила ни одного зелья маны и ни одной руны, а Soul Walker использовал их {mp[1]} раз. Начать проще всего с {RUNE(small=True)}: Soul Walker совмещает её с {FRENZY(small=True)}.</li>
@@ -180,8 +180,10 @@ def overview(R):
 <li><b>Одна цель.</b> Здесь всё хорошо: ротация совпадает с Soul Walker. Остаётся меньше прерывать {sp("auto")} движением, это видно на Ancient of Decay и Stillwind.</li></ol></section>'''
     if not CD.MANUAL:  # новый рейд: только посчитанные числа, без выводов прошлого рейда
         i = body.index("<p>Оба статика"); body = body[:i] + f"<p>Убиты обоими: {len(kills)}. Без убийства хотя бы у одного: {len(CD.PAIRS) - len(kills)}, там сравниваются лучшие попытки.</p>" + body[body.index("</p>", i) + 4:]
-        i = body.index('<p class="muted">H — Honoko'); body = body[:i] + '<p class="muted">H — Honoko, D — Downfall. Скорость — процентиль WCL по времени убийства.</p></section>'
-        if hr: body += f'''<section><h2>Luna Nightwhisper и Soul Walker</h2><p>Медиана процентилей: {med(2)} у Luna и {med(3)} у Soul Walker. Luna впереди на {wins} боссах из {len(hs)}. Мана кончалась в {dryn[0]} боях у Luna и в {dryn[1]} у Soul Walker; зелий маны и рун выпито {mp[0]} и {mp[1]}.</p>{HL}{table(["Босс", "#DPS Luna", "#DPS Soul", "#WCL Luna", "#WCL Soul", "#Мана кончилась, Luna", "#Мана кончилась, Soul", "#Мана и руны Luna", "#Мана и руны Soul"], hr)}</section>'''
+        i = body.index('<p class="muted">Скорость — процентиль'); body = body[:i] + '<p class="muted">Скорость — процентиль WCL по времени убийства.</p></section>'
+        if hr: body += f'''<section><h2>Luna Nightwhisper и Soul Walker</h2><p>Медиана процентилей: {med(2)} у Luna и {med(3)} у Soul Walker. Luna впереди на {wins} боссах из {len(hs)}. Мана кончалась в {dryn[0]} боях у Luna и в {dryn[1]} у Soul Walker; зелий маны и рун выпито {mp[0]} и {mp[1]}.</p>{table(["Босс", *["#Luna", "#Soul Walker"] * 4], hr, "pairs", ["DPS", "Процентиль WCL", "Мана кончилась", "Мана и руны"])}</section>'''
+    cut = body.find("<section><h2>Luna Nightwhisper и Soul Walker</h2>")
+    if cut >= 0: page("luna.html", "Luna и Soul Walker", body[cut:], kind="luna"); body = body[:cut]
     page("all.html", "Honoko и Downfall: все боссы", body)
     jsave(CACHE / f"sum_{CD.DATE}.json", dict(kills=len(kills), fast=fast, time=tm, deaths=dd, wipes=ww))
 

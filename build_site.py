@@ -15,7 +15,7 @@ def index():
         logs = " · ".join(f'<a href="https://forever.warcraftlogs.com/reports/{c}" target="_blank" rel="noopener">лог {w}</a>' for c, w in zip(r["codes"], ("Honoko", "Downfall")))
         rows += f'''<section><h2><a href="{d}/all.html">{CD.human(d)}</a></h2><p>{r["zone"]}. {logs}</p><div class="tiles">{t(n, "боссов убили оба статика")}{t(f"{s['fast']} : {n - s['fast']}", "кто быстрее, Honoko : Downfall")}{t(f"{mmss(s['time'][0])} / {mmss(s['time'][1])}", "сумма времени убийств")}{t(f"{s['deaths'][0]} / {s['deaths'][1]}", "смертей в боях с убийством")}</div>
 <p><a href="{d}/all.html">Все боссы</a> · <a href="{d}/people.html">Кому что подтянуть</a></p></section>'''
-    (HERE / "docs" / "index.html").write_text(shell("Honoko и Downfall: рейды по датам", '<nav><a href="index.html" aria-current=page>Все даты</a></nav>', rows, "assets/"), encoding="utf-8")
+    (HERE / "docs" / "index.html").write_text(shell("Honoko и Downfall: рейды по датам", '<nav><a href="index.html" aria-current=page>Все даты</a></nav>', rows, "assets/", next((f"{d}/luna.html" for d in reversed(CD.RAIDS) if (HERE / "docs" / d / "luna.html").exists()), "")), encoding="utf-8")
 
 
 if __name__ == "__main__":

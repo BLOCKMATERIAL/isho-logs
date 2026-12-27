@@ -8,6 +8,7 @@ from common import CACHE, HERE, jload, jsave
 import compare_data as CD
 
 OUT = HERE / "docs" / CD.DATE
+REPO = "https://github.com/BLOCKMATERIAL/isho-logs"
 esc = lambda s: html.escape(str(s), quote=True)
 num = lambda v: f"{v:,.0f}".replace(",", "\u00a0")
 mmss = lambda s: f"{round(s) // 60}:{round(s) % 60:02d}"
@@ -93,8 +94,8 @@ def player(x, i):
 
 def pct(v):
     if v is None: return '<span class="muted">нет</span>'
-    c = "#9d9d9d" if v < 25 else "#1eff00" if v < 50 else "#4aa3ff" if v < 75 else "#c77dff" if v < 95 else "#ff8000" if v < 99 else "#e268a8"
-    return f'<span class="pct" style="background:{c}">{v}</span>'
+    c = "#b5b5b5" if v < 25 else "#5fdd5a" if v < 50 else "#6db5ff" if v < 75 else "#d197ff" if v < 95 else "#ff9a3c" if v < 99 else "#f083bd"
+    return f'<span class="pct" style="--q:{c}">{v}</span>'
 
 
 def chart(title, series, marks=()):
@@ -102,9 +103,11 @@ def chart(title, series, marks=()):
     return f'<div class="chart"><script type="application/json">{d}</script></div>'
 
 
-def table(head, rows, cls=""):
+def table(head, rows, cls="", groups=()):
+    """groups: общие заголовки над парами колонок, первая колонка без группы."""
+    gr = '<tr class="gr"><th></th>' + "".join(f'<th class="g" colspan="2">{g}</th>' for g in groups) + "</tr>" if groups else ""
     th = "".join(f'<th{" class=num" if h.startswith("#") else ""}>{h.lstrip("#")}</th>' for h in head)
-    return f'<div class="wrap"><table class="{cls}"><thead><tr>{th}</tr></thead><tbody>{"".join("<tr>" + "".join(r) + "</tr>" for r in rows)}</tbody></table></div>'
+    return f'<div class="wrap"><table class="{cls}"><thead>{gr}<tr>{th}</tr></thead><tbody>{"".join("<tr>" + "".join(r) + "</tr>" for r in rows)}</tbody></table></div>'
 
 
 td = lambda s: f"<td>{s}</td>"
@@ -115,25 +118,26 @@ HL = '<div class="legend"><span><i class="sw a"></i>Luna Nightwhisper</span><spa
 
 def page(fn, title, body, slug=None, kind=None):
     """kind: raid | hunters | people | None (обзор). Меню боссов ведёт на страницы того же вида."""
-    cur = next((f for f in CD.FIGHTS if f["slug"] == slug), None); r = cur if cur in CD.PAIRS else CD.first(CD.PAIRS); u = cur if cur in CD.HUNT else CD.first(CD.HUNT)
+    cur = next((f for f in CD.FIGHTS if f["slug"] == slug), None); r = cur if cur in CD.PAIRS else CD.first(CD.PAIRS)
     top = [("../index.html", "Все даты", False), ("all.html", "Все боссы", kind is None)]
     if r: top.append((CD.raid_file(r), "Рейды", kind == "raid"))
-    if u: top.append((CD.hunt_file(u), "Luna и Soul Walker", kind == "hunters"))
     top.append(("people.html", "Кому что подтянуть", kind == "people"))
+    if kind in ("luna", "hunters"): top.append(("luna.html", "Luna и Soul Walker", True))  # личный раздел: в меню виден только внутри него
     nav = "".join(f'<a href="{f}"{" aria-current=page" if on else ""}>{t}</a>' for f, t, on in top)
     if kind in ("raid", "hunters"):
         fl, l = (CD.raid_file, CD.PAIRS) if kind == "raid" else (CD.hunt_file, CD.HUNT)
         body = '<nav class="bosses" aria-label="Босс">' + "".join(f'<a href="{fl(f)}"{" aria-current=page" if f["slug"] == slug else ""}><img src="{CD.icon(f)}" alt="">{esc(f["name"])}</a>' for f in l) + "</nav>" + body
-    OUT.mkdir(parents=True, exist_ok=True); (OUT / fn).write_text(shell(f"{title}, {CD.human(CD.DATE)}", f'<span class="date">Рейд {CD.human(CD.DATE)}</span><nav>{nav}</nav>', body, "../assets/"), encoding="utf-8")
+    OUT.mkdir(parents=True, exist_ok=True); (OUT / fn).write_text(shell(f"{title}, {CD.human(CD.DATE)}", f'<span class="date">Рейд {CD.human(CD.DATE)}</span><nav>{nav}</nav>', body, "../assets/", "luna.html" if CD.HUNT else ""), encoding="utf-8")
 
 
-def shell(title, head, body, assets):
+def shell(title, head, body, assets, luna=""):
+    mine = f'<a class="mine" href="{luna}">для Luna</a>' if luna else ""
     return f'''<!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>{title}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="{assets}style.css"><link rel="stylesheet" href="{assets}compare.css">
+<title>{title} | I SHO LOGS</title><link rel="icon" href="data:,"><link rel="stylesheet" href="{assets}site.css">
 <script>window.whTooltips = {{ colorLinks: false, iconizeLinks: false, renameLinks: false }};</script>
 <script src="https://wow.zamimg.com/js/tooltips.js" defer></script></head>
-<body><header><h1><span>WCL</span> Сравнение</h1>{head}</header><p class="ai" role="note"><b>Это ИИ-анализ наших логов.</b> В цифрах и выводах могут быть ошибки, спорное сверяй с логом на Warcraft Logs.</p><main>{body}</main><script src="{assets}charts.js"></script></body></html>'''
+<body><header><h1><a href="{assets.removesuffix("assets/")}index.html">I SHO LOGS</a></h1>{head}</header><p class="ai" role="note"><b>Это ИИ-анализ наших логов.</b> В цифрах и выводах могут быть ошибки, спорное сверяй с логом на Warcraft Logs.</p><main>{body}</main><footer><span><b>I SHO LOGS</b> · автор <b>Luna</b></span><span>{mine}<a href="{REPO}" target="_blank" rel="noopener">GitHub</a></span></footer><script src="{assets}charts.js"></script></body></html>'''
 
 
 # ================= рейды =================
