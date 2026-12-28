@@ -102,3 +102,19 @@ table.todo td { vertical-align:top; padding:16px 10px; } table.todo ul { margin:
   .todo thead { display:none; } .todo tr { display:block; padding:12px 0; border-bottom:1px solid var(--line); } table.todo td { display:block; border:0; padding:4px 0; }
 }
 .ok { color:#8be695; } p.ok { margin:8px 0 0; font-size:15px; }
+
+/* шпаргалка Barrow Deeps: граф приоритетов и ленты */
+.flowbox { max-width:860px; margin:14px 0; } .flow { list-style:none; margin:0; padding:0; }
+.flow li { display:grid; grid-template-columns:minmax(0,1fr) 74px minmax(0,1.25fr); align-items:center; max-width:none; margin:0; }
+.flow .ask, .flow .act, .start, .loop { padding:12px 16px; border-radius:8px; background:var(--card2); border:1px solid var(--line); }
+.flow .ask { text-align:center; } .flow small { display:block; margin-top:3px; color:var(--muted); font-size:14px; line-height:1.4; }
+.flow .act { border-color:var(--good); } .flow .act .wh { font-size:17px; }
+.flow .yes { position:relative; padding-bottom:20px; text-align:center; color:var(--good); font-size:14px; font-weight:700; } .flow .yes::before { content:""; position:absolute; left:0; right:7px; top:50%; height:2px; background:var(--good); } .flow .yes::after { content:""; position:absolute; right:0; top:50%; margin-top:-4px; border:5px solid transparent; border-left:8px solid var(--good); border-right:0; }
+.flow .no { grid-column:1; position:relative; height:42px; padding:9px 0 0 calc(50% + 14px); color:var(--muted); font-size:14px; line-height:1.4; } .flow .no::before { content:""; position:absolute; left:50%; top:0; bottom:7px; width:2px; margin-left:-1px; background:var(--muted); } .flow .no::after { content:""; position:absolute; left:50%; bottom:0; margin-left:-5px; border:5px solid transparent; border-top:8px solid var(--muted); border-bottom:0; }
+.start { max-width:none; margin:0 0 12px; background:var(--gold); border:0; color:#1a1408; font-weight:700; } .loop { max-width:none; margin:0; }
+.two .flow li { grid-template-columns:minmax(0,1fr) 46px minmax(0,1.15fr); } .two .flow .ask, .two .flow .act { padding:10px; }
+.cyc .row, .duo .row { grid-template-columns:190px 1fr; } .cyc .track { height:38px; } .cyc .track img { position:absolute; top:5px; width:28px; height:28px; margin-left:-3px; border-radius:5px; } .cyc .track em { position:absolute; top:12px; height:14px; background:var(--gold); opacity:.55; border-radius:3px 0 0 3px; }
+.cyc .axis, .duo .axis { height:20px; } .duo .track:not(.axis) { height:32px; } .duo .track i.a { top:3px; bottom:17px; background:var(--a); } .duo .track i.b { top:17px; bottom:3px; background:var(--b); } .duo .track s { position:absolute; top:0; bottom:0; background:#4b4130; opacity:.6; } .duo .zn { border:0; } .duo .zn span { white-space:nowrap; } .duo .zn span:last-child { transform:translateX(-50%); }
+.bh { display:flex; flex-wrap:wrap; align-items:center; gap:12px; } .bh img { width:40px; height:40px; border-radius:6px; } .bh .pct { font:700 16px/1.5 var(--sans); } .goal { color:var(--muted); } .lead { max-width:none; margin:26px 4px 16px; }
+section[id] { scroll-margin-top:70px; } #rotation ~ section .plan td:first-child { width:170px; font-weight:600; }
+@media (max-width:640px) { .flow li, .two .flow li { grid-template-columns:minmax(0,1fr) 32px minmax(0,1.2fr); } .flow .ask, .flow .act, .two .flow .ask, .two .flow .act { padding:9px 8px; font-size:14px; line-height:1.4; } .flow small { font-size:13px; } .flow .act .wh { font-size:15px; } .flow .yes { font-size:13px; } #rotation ~ section .plan td:first-child { width:90px; font-size:15px; } .tl.cyc, .tl.duo { min-width:640px; } .cyc .row, .duo .row { grid-template-columns:150px 1fr; } }

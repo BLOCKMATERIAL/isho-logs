@@ -22,4 +22,4 @@ def index():
 if __name__ == "__main__":
     for d in sys.argv[1:] or CD.RAIDS:
         print("==", d); subprocess.run([sys.executable, str(HERE / "build_all.py")], env={**os.environ, "WCL_RAID": d, "PYTHONIOENCODING": "utf-8"}, check=True)
-    (HERE / "docs" / ".nojekyll").touch(); index(); print("сайт готов:", HERE / "docs" / "index.html")
+    (HERE / "docs" / ".nojekyll").touch(); index(); subprocess.run([sys.executable, str(HERE / "build_barrow.py")], env={**os.environ, "PYTHONIOENCODING": "utf-8"}, check=True); print("сайт готов:", HERE / "docs" / "index.html")

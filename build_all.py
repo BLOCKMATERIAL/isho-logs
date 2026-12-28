@@ -200,7 +200,7 @@ def overview(R):
             p = body.index('<div class="tiles">'); e = body.index("</div>\n", p); body = body[:p] + '<div class="tiles">' + solo_tiles(R) + body[e:]
         if hr: body += f'''<section><h2>Luna Nightwhisper и Soul Walker</h2><p>{f"Медиана процентилей: {med(2)} у Luna и {med(3)} у Soul Walker. Luna впереди на {wins} боссах из {len(hs)}. Мана кончалась в {dryn[0]} боях у Luna и в {dryn[1]} у Soul Walker; зелий маны и рун выпито {mp[0]} и {mp[1]}." if hs else "Процентиль WCL даёт только за убийство, поэтому у одного из охотников его нет. Подробный разбор открывается по названию босса."}</p>{table(["Босс", *["#Luna", "#Soul Walker"] * 4], hr, "pairs", ["DPS", "Процентиль WCL", "Мана кончилась", "Мана и руны"])}</section>'''
     cut = body.find("<section><h2>Luna Nightwhisper и Soul Walker</h2>")
-    if cut >= 0: page("luna.html", "Luna и Soul Walker", '<section><h2>Гайд</h2><p><a href="../2026-12-26/guide.html"><b>Гайд на The Wild King</b></a>: ротация, бой по времени, что и когда пить.</p></section>' + body[cut:], kind="luna"); body = body[:cut]
+    if cut >= 0: page("luna.html", "Luna и Soul Walker", '<section><h2>Гайд</h2><p><a href="../2026-12-26/guide.html"><b>Гайд на The Wild King</b></a>: ротация, бой по времени, что и когда пить.</p><p><a href="../barrow.html"><b>Шпаргалка на Barrow Deeps</b></a>: граф приоритетов и тайминги по каждому боссу.</p></section>' + body[cut:], kind="luna"); body = body[:cut]
     page("all.html", "Honoko и Downfall: все боссы", body)
     jsave(CACHE / f"sum_{CD.DATE}.json", dict(kills=len(kills), fast=fast, time=tm, deaths=dd, wipes=ww, solo=solo_tiles(R) if CD.SOLO and not kills else ""))
 
